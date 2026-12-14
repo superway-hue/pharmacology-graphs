@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plasma concentration after a single oral dose</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff}
+#chart{width:100%;height:500px}
+p{font-size:13px;color:#555;margin:6px 12px}
+</style>
+</head><body>
+<div id="chart"></div>
+<p>Hover over (or tap) the blue dots to read the concentration at each hour. The orange square marks C<sub>max</sub> and T<sub>max</sub>. Hover over the dashed lines for the therapeutic window. Use the buttons at the top left to switch between a linear and a log y-axis.</p>
+<p class="sr">Line graph of plasma drug concentration (mg/L) against time (hours) after a single 500 mg oral dose. Concentration rises to a peak of about 6.0 mg/L at about 2.4 hours, then falls with a 6-hour half-life. Dashed lines mark the minimum effective concentration (2 mg/L) and the toxic threshold (10 mg/L).</p>
+<script>
+// ---- Parameters (edit these) ----
+const D = 500;      // dose, mg
+const F = 0.8;      // oral bioavailability (fraction)
+const V = 50;       // volume of distribution, L
+const ka = 1.0;     // absorption rate constant, 1/h
+const tHalf = 6;    // elimination half-life, h
+const MEC = 2;      // minimum effective concentration, mg/L
+const MTC = 10;     // toxic threshold, mg/L
+const tEnd = 24;    // hours shown
+// ---------------------------------
+const ke = Math.LN2 / tHalf;
+const conc = t => F*D*ka/(V*(ka-ke)) * (Math.exp(-ke*t) - Math.exp(-ka*t));
+const tmax = Math.log(ka/ke)/(ka-ke);
+const cmax = conc(tmax);
+
+const tLine = [], cLine = [];
+for (let i = 0; i <= 400; i++) { const t = tEnd*i/400; tLine.push(t); cLine.push(conc(t)); }
+const tDots = [], cDots = [];
+for (let t = 0; t <= tEnd; t++) { tDots.push(t); cDots.push(conc(t)); }
+
+const blue='#2a6fdb', orange='#e07b20', green='#2e9e5b', red='#c0392b';
+const traces = [
+  {x:tLine, y:cLine, mode:'lines', name:'Concentration (model)', line:{color:blue,width:3}, hoverinfo:'skip', legendgroup:'c'},
+  {x:tDots, y:cDots, mode:'markers', name:'Hourly values', legendgroup:'c',
+   marker:{color:blue,size:10,line:{color:'#fff',width:1.5}},
+   hovertemplate:'<b>Plasma concentration</b><br>Time: %{x} h<br>Concentration: %{y:.2f} mg/L<extra></extra>'},
+  {x:[tmax], y:[cmax], mode:'markers', name:'Cmax / Tmax',
+   marker:{symbol:'square-open',color:orange,size:14,line:{width:2.5}},
+   hovertemplate:'<b>Peak</b><br>Tmax = %{x:.2f} h<br>Cmax = %{y:.2f} mg/L<extra></extra>'},
+  {x:[0,tEnd], y:[MEC,MEC], mode:'lines', name:'Min. effective conc. (MEC)',
+   line:{color:green,width:2,dash:'dash'},
+   hovertemplate:'<b>MEC = '+MEC+' mg/L</b><br>Below this line the drug has no useful effect<extra></extra>'},
+  {x:[0,tEnd], y:[MTC,MTC], mode:'lines', name:'Toxic threshold',
+   line:{color:red,width:2,dash:'dash'},
+   hovertemplate:'<b>Toxic threshold = '+MTC+' mg/L</b><br>Above this line adverse effects become likely<extra></extra>'}
+];
+
+const axisBase = {gridcolor:'#eeeeee', linecolor:'#555555', tickfont:{size:12,color:'#555555'}, showline:true, zeroline:false};
+const layout = {
+  title:{text:'Plasma concentration after a single 500 mg oral dose', font:{size:18,color:'#222222',family:'Arial, Helvetica, sans-serif'}},
+  font:{family:'Arial, Helvetica, sans-serif', color:'#555555'},
+  xaxis:Object.assign({title:{text:'Time after dose (h)',font:{size:14}}, range:[0,tEnd], dtick:2}, axisBase),
+  yaxis:Object.assign({title:{text:'Plasma concentration (mg/L)',font:{size:14}}, type:'linear', range:[0,12]}, axisBase),
+  legend:{title:{text:'Click to show/hide'}, x:1, xanchor:'right', y:1, yanchor:'top', bgcolor:'rgba(255,255,255,0.85)'},
+  hovermode:'closest', margin:{l:60,r:20,t:60,b:60}, plot_bgcolor:'#fff', paper_bgcolor:'#fff',
+  updatemenus:[{type:'buttons', direction:'right', x:0, xanchor:'left', y:1.0, yanchor:'top', pad:{l:8,t:8},
+    bgcolor:'#fff', bordercolor:'#cccccc', font:{size:12,color:'#555555'},
+    buttons:[
+      {label:'Linear y', method:'relayout', args:[{'yaxis.type':'linear','yaxis.range':[0,12]}]},
+      {label:'Log y', method:'relayout', args:[{'yaxis.type':'log','yaxis.range':[-1,Math.log10(15)]}]}
+    ]}]
+};
+Plotly.newPlot('chart', traces, layout, {responsive:true, displaylogo:false});
+</script></body></html>
