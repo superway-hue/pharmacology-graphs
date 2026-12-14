@@ -1,32 +1,66 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Overall survival with gemcitabine-carboplatin with or without iniparib</title>
+<title>Overall survival with gemcitabine-carboplatin, with or without iniparib</title>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-<style>body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff}#chart{width:100%;height:500px}p{font-size:13px;color:#555;margin:6px 12px}</style>
-</head><body>
-<div id="chart"></div>
-<p>Hover over (or tap) a dot to see the time and the percentage of patients still alive. Click a legend entry to show or hide that group.</p>
-<p class="sr">Step graph of survival over 23 months. The gemcitabine-carboplatin alone group falls to 50% at about 7.5 months and 10% by 18.6 months; the group that also received iniparib stays higher, falling to 54% at 11.1 months, 45% at 12.5 months and 22% by 21.7 months.</p>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f7;-webkit-font-smoothing:antialiased;--f:"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:1rem}
+.card{background:#fff;border-radius:16px;border:1px solid #e6e7e9;border-top:6px solid #faa21b;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06);padding:1.4rem 1.5rem 1rem}
+.top{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;justify-content:space-between;align-items:flex-end;padding-bottom:1rem;border-bottom:1px solid #eceef0;margin-bottom:.6rem}
+.kick{font:600 .85rem var(--f);letter-spacing:.09em;text-transform:uppercase;color:#a71d31;margin:0 0 .45rem}
+.ttl{font:700 clamp(1.45rem,3vw,1.95rem)/1.2 var(--f);letter-spacing:-.015em;color:#000;margin:0}
+.sub{font:400 1.05rem var(--f);color:#616466;margin:.4rem 0 0}
+.chart{width:100%;height:clamp(380px,55vw,520px)}
+.src{display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;font:400 .9rem var(--f);color:#616466;margin:.5rem 0 0;padding-top:.7rem;border-top:1px solid #eceef0}
+.key{display:inline-flex;align-items:center;gap:.4rem}.sw{display:inline-block;width:22px;border-top:3px solid #1a1a1a}.sw.d{border-top-style:dashed;border-top-color:#a71d31}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style></head><body>
+<main class="wrap"><div class="card">
+  <div class="top">
+    <div><p class="kick">Clinical trial outcome</p><h1 class="ttl">Overall survival with gemcitabine–carboplatin, with or without iniparib</h1><p class="sub">Kaplan–Meier curves, 0–24 months</p></div>
+  </div>
+  <div id="chart" class="chart" role="img" aria-describedby="desc"></div>
+  <p class="sr" id="desc">Kaplan–Meier step graph of overall survival over 24 months. With gemcitabine–carboplatin alone, survival falls to 50% at about 7.5 months and 10% by 18.6 months. With iniparib added, survival stays higher: 54% at 11.1 months, 45% at 12.5 months and 22% from 21.7 months. Hazard ratio for death with iniparib 0.57 (95% CI 0.36 to 0.90), P = 0.01.</p>
+  <p class="src"><span>Hazard ratio for death with iniparib 0.57 (95% CI 0.36–0.90), P = 0.01</span><span><span class="key"><span class="sw"></span>Gem–carbo alone</span> &nbsp; <span class="key"><span class="sw d"></span>Gem–carbo + iniparib</span></span></p>
+</div></main>
 <script>
-const alone = {x:[0,1.8,2.2,2.8,3.2,3.6,4.1,4.6,5,5.5,5.9,6.7,7,7.5,9.6,11.3,12.8,13.3,15.1,15.5,16.7,17.1,17.5,18.6,21.1],
+(function(){
+const FONT='"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif';
+const INK='#1a1a1a', CRIM='#a71d31', GREY='#616466';
+const alone={x:[0,1.8,2.2,2.8,3.2,3.6,4.1,4.6,5,5.5,5.9,6.7,7,7.5,9.6,11.3,12.8,13.3,15.1,15.5,16.7,17.1,17.5,18.6,21.1],
   y:[100,99,96,92,86,79,77,73,70,67,64,62,55,50,44,43,40,36,34,30,27,23,19,10,10]};
-const plus = {x:[0,1.8,2.5,3.4,4,4.5,5.3,6.2,7,8,8.5,9.1,10.2,11.1,12.5,14.2,18.8,19.3,21.5,21.7,23],
+const plus={x:[0,1.8,2.5,3.4,4,4.5,5.3,6.2,7,8,8.5,9.1,10.2,11.1,12.5,14.2,18.8,19.3,21.5,21.7,23],
   y:[100,100,98,94,89,85,83,82,79,77,71,63,61,54,45,41,41,36,36,22,22]};
-function trace(d, name, color, dash){
-  return {x:d.x, y:d.y, name:name, type:'scatter', mode:'lines+markers', line:{shape:'hv', width:1.5, color:color, dash:dash},
-    marker:{size:7, color:color, line:{width:0}},
-    hovertemplate:'<b>'+name+'</b><br>Time: %{x} months<br>Overall survival: %{y}%<extra></extra>'};
+let narrow=null; const el=document.getElementById('chart');
+function build(){
+  const n=el.clientWidth<640; narrow=n; const S=n?{t:14,a:15,l:14}:{t:17,a:17,l:16};
+  const curve=(d,name,color,dash)=>({x:d.x,y:d.y,name,type:'scatter',mode:'lines+markers',
+    line:{shape:'hv',width:n?2:2.5,color,dash},marker:{size:8,color,line:{width:2,color:'#fff'}},
+    hovertemplate:'<b>'+name+'</b><br>%{x} months  ·  %{y}% alive<extra></extra>'});
+  const traces=[
+    {x:[0,24],y:[50,50],mode:'lines',line:{color:GREY,width:1.5,dash:'dot'},hoverinfo:'skip'},
+    curve(alone,'Gem–carbo alone',INK,'solid'),
+    curve(plus,'Gem–carbo + iniparib',CRIM,'dash')
+  ];
+  const chip=(x,y,html,bg,fg,ex)=>Object.assign({x,y,text:html,showarrow:false,bgcolor:bg,bordercolor:bg,borderpad:6,
+    font:{family:FONT,size:S.l,color:fg}},ex||{});
+  const annotations=[
+    chip(16.7,27,n?'<b>Alone</b>':'<b>Gem–carbo</b> alone','#eeeeef',INK,{xanchor:'right',yanchor:'top',xshift:-10,yshift:-8}),
+    chip(19.5,52,n?'<b>+ Iniparib</b>':'<b>Gem–carbo</b> + iniparib','#f8e4e7',CRIM,{xanchor:'center',yanchor:'bottom',yshift:8}),
+    {x:24,y:50,text:'<b>50%</b> alive',showarrow:false,xanchor:'right',yanchor:'bottom',yshift:2,font:{family:FONT,size:S.l-2,color:GREY}}
+  ];
+  const ax={showgrid:true,gridcolor:'#e3e5e8',zeroline:false,showline:true,linecolor:INK,linewidth:1.5,ticks:'outside',
+    tickcolor:INK,tickfont:{size:S.t,color:INK,family:FONT},automargin:true};
+  const xaxis=Object.assign({},ax,{title:{text:'Months',font:{size:S.a},standoff:10},range:[0,24.2],dtick:n?4:2,
+    minor:{dtick:n?2:1,showgrid:true,gridcolor:'#f3f4f6'}});
+  const yaxis=Object.assign({},ax,{title:{text:'Overall survival (%)',font:{size:S.a},standoff:10},range:[0,102],dtick:n?20:10,
+    minor:{dtick:5,showgrid:true,gridcolor:'#f3f4f6'}});
+  return {traces,layout:{font:{family:FONT,color:INK,size:S.t},annotations,xaxis,yaxis,showlegend:false,hovermode:'closest',
+    hoverlabel:{bgcolor:INK,bordercolor:INK,font:{family:FONT,size:n?15:17,color:'#fff'}},
+    margin:{l:8,r:10,t:16,b:8},plot_bgcolor:'#fff',paper_bgcolor:'#fff'}};
 }
-const traces = [
-  trace(alone,'Gemcitabine-carboplatin alone','#1f73b7','solid'),
-  trace(plus,'Gemcitabine-carboplatin plus iniparib','#b8312f','dash'),
-  {x:[0,23], y:[50,50], name:'50% surviving', type:'scatter', mode:'lines', line:{dash:'dot', width:1, color:'#bbbbbb'}, hoverinfo:'skip'}
-];
-const layout = { title:{text:'Overall survival with gemcitabine-carboplatin, with or without iniparib',font:{size:18,color:'#222'}},
-  font:{family:'Arial, Helvetica, sans-serif',color:'#555'},
-  xaxis:{title:{text:'Time (months)',font:{size:14}},tickfont:{size:12},gridcolor:'#eee',linecolor:'#555',range:[0,24],dtick:3,zeroline:false},
-  yaxis:{title:{text:'Overall survival (%)',font:{size:14}},tickfont:{size:12},gridcolor:'#eee',linecolor:'#555',range:[0,105],dtick:20,zeroline:false},
-  legend:{title:{text:'Click to show/hide'},x:1,xanchor:'right',y:1,bgcolor:'rgba(255,255,255,0.85)'},
-  hovermode:'closest', margin:{l:60,r:20,t:60,b:60}, plot_bgcolor:'#fff', paper_bgcolor:'#fff' };
-Plotly.newPlot('chart', traces, layout, {responsive:true, displaylogo:false});
+function render(){const b=build(); Plotly.react('chart',b.traces,b.layout,{responsive:true,displayModeBar:false});}
+render();
+let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if((el.clientWidth<640)!==narrow) render();},150);});
+})();
 </script></body></html>
