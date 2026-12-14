@@ -15,6 +15,7 @@ const SETTINGS = {
   topic:    'Clinical trial outcome',   // small red label above the title
   title:    'Overall survival with gemcitabine–carboplatin, with or without iniparib',
   subtitle: 'Kaplan–Meier curves, 0–24 months',
+  footer:   'Hazard ratio for death with iniparib 0.57 (95% CI 0.36–0.90), P = 0.01',
   hint:     'Hover over or tap a dot to see its values',
 
   // Read aloud by screen readers instead of the picture. Update it if the data changes.
@@ -112,20 +113,20 @@ const SETTINGS = {
 /* ======================= END OF SETTINGS ============================== */
 </script>
 <style>
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;overflow:hidden;background:#f5f6f7;-webkit-font-smoothing:antialiased;--f:"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;overflow:hidden;background:transparent;-webkit-font-smoothing:antialiased;--f:"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
 .wrap{max-width:1040px;height:100%;margin:0 auto;padding:.5rem;display:flex}
-.card{background:#fff;border-radius:16px;border:1px solid #e6e7e9;border-top:6px solid #faa21b;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06);padding:1.1rem 1.4rem .8rem;flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
-.top{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;justify-content:space-between;align-items:flex-end;padding-bottom:.8rem;border-bottom:1px solid #eceef0;margin-bottom:.4rem;flex:none}
+.card{background:#f7f8fa;border-radius:14px;border:1px solid #e2e4e8;border-top:6px solid #faa21b;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:1.1rem 1.4rem .8rem;flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.top{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;justify-content:space-between;align-items:flex-end;padding-bottom:.8rem;border-bottom:1px solid #e2e4e8;margin-bottom:.4rem;flex:none}
 .kick{font:600 .85rem var(--f);letter-spacing:.09em;text-transform:uppercase;color:#a71d31;margin:0 0 .45rem}
 .ttl{font:700 clamp(1.45rem,3vw,1.95rem)/1.2 var(--f);letter-spacing:-.015em;color:#000;margin:0}
 .sub{font:400 1.05rem var(--f);color:#616466;margin:.4rem 0 0}
 .chart{width:100%;flex:1;min-height:0}
-.src{display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;font:400 .9rem var(--f);color:#616466;margin:.4rem 0 0;padding-top:.6rem;border-top:1px solid #eceef0;flex:none}
+.src{display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;font:400 .9rem var(--f);color:#616466;margin:.4rem 0 0;padding-top:.6rem;border-top:1px solid #e2e4e8;flex:none}
 .lg{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}
 .lg-hint{font:400 .85rem var(--f);color:#616466;margin:0}
 .lg-row{display:inline-flex;flex-wrap:wrap;gap:.4rem}
 .lg button{display:inline-flex;align-items:center;gap:.5rem;font:600 .95rem var(--f);color:#1a1a1a;background:#fff;border:1.5px solid #d4d7db;border-radius:999px;padding:.45rem .95rem;min-height:44px;cursor:pointer}
-.lg button[aria-pressed=false]{color:#616466;background:#f5f6f7;border-style:dashed}
+.lg button[aria-pressed=false]{color:#616466;background:transparent;border-style:dashed}
 .lg button[aria-pressed=false] .sw{opacity:.35}
 .lg button[aria-pressed=false] .lbl{text-decoration:line-through}
 button:focus-visible{outline:3px solid #000;outline-offset:2px}
@@ -189,7 +190,7 @@ function build(){
     minor:{dtick:S.yStep/2,showgrid:true,gridcolor:'#f3f4f6'}});
   return {traces,layout:{font:{family:FONT,color:INK,size:T.t},annotations,xaxis,yaxis,showlegend:false,hovermode:'closest',
     hoverlabel:{bgcolor:INK,bordercolor:INK,font:{family:FONT,size:n?15:17,color:'#fff'}},
-    margin:{l:8,r:10,t:16,b:8},plot_bgcolor:'#fff',paper_bgcolor:'#fff'}};
+    margin:{l:8,r:10,t:16,b:8},plot_bgcolor:'#fff',paper_bgcolor:'#f7f8fa'}};
 }
 function render(){const b=build(); Plotly.react('chart',b.traces,b.layout,{responsive:true,displayModeBar:false});}
 render();
