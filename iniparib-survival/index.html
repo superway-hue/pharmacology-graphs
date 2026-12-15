@@ -1,18 +1,22 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Graph</title>
+<link rel="stylesheet" href="../style.css">
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 <script>
 /* =====================================================================
    SETTINGS — EDIT THIS SECTION ONLY
    - Keep text inside 'quote marks'.
    - Keep the commas at the end of lines.
-   - Colours are hex codes, e.g. '#0072b2'.
+   - Colours, fonts and sizes come from ../style.css (the shared style).
    ===================================================================== */
 const SETTINGS = {
 
   // ---- Text on the page ----
+  kicker:   '',     // optional small red label above the title; leave '' for none
   title:    'Overall survival with gemcitabine–carboplatin, with or without iniparib',
+  subtitle: '',     // optional line under the title; leave '' for none
+  footer:   '',     // optional source or note under the graph; leave '' for none
 
   // Read aloud by screen readers instead of the picture. Update it if the data changes.
   description: 'Kaplan–Meier step graph of overall survival over 24 months. With gemcitabine–carboplatin alone, survival falls to 50% at about 7.5 months and 10% by 18.6 months. With iniparib added, survival stays higher: 54% at 11.1 months, 45% at 12.5 months and 22% from 21.7 months. Hazard ratio for death with iniparib 0.57 (95% CI 0.36 to 0.90), P = 0.01.',
@@ -33,13 +37,13 @@ const SETTINGS = {
 
   // ---- Groups (one block per line on the graph) ----
   // name:        name shown in the legend (click it to show/hide the line)
-  // colour:      line and dot colour
   // lineStyle:   'solid', 'dash' or 'dot'
+  // colour:      optional, e.g. colour: '#0072b2',
+  //              leave it out to use the next colour from style.css
   // data:        [month, percent] pairs, one per line
   series: [
     {
       name: 'Gemcitabine–carboplatin alone',
-      colour: '#0072b2',
       lineStyle: 'solid',
       data: [
         [0, 100],
@@ -71,7 +75,6 @@ const SETTINGS = {
     },
     {
       name: 'Gemcitabine–carboplatin + iniparib',
-      colour: '#d55e00',
       lineStyle: 'dash',
       data: [
         [0, 100],
@@ -101,85 +104,80 @@ const SETTINGS = {
 };
 /* ======================= END OF SETTINGS ============================== */
 </script>
-<style>
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;overflow:hidden;background:transparent;-webkit-font-smoothing:antialiased;--f:"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
-.wrap{height:100%;margin:0;padding:.5rem 2px;display:flex}
-.card{position:relative;background:#f7f8fa;border-radius:4px 10px 10px 4px;border:1px solid #e2e4e8;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:1.1rem 1.4rem .8rem;flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
-.top{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-between;align-items:flex-end;padding-bottom:.6rem;border-bottom:1px solid #e2e4e8;margin-bottom:.4rem;flex:none}
-.kick{font:600 .85rem var(--f);letter-spacing:.09em;text-transform:uppercase;color:#a71d31;margin:0 0 .3rem}
-.top>div:first-child{flex:1 1 380px;min-width:0}
-.ttl{font:700 clamp(1.15rem,2vw,1.45rem)/1.25 var(--f);letter-spacing:-.015em;color:#000;margin:0}
-.sub{font:400 .95rem var(--f);color:#616466;margin:.25rem 0 0}
-.chart{width:100%;flex:1;min-height:0}
-.src{display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;font:400 .9rem var(--f);color:#616466;margin:.4rem 0 0;padding-top:.6rem;border-top:1px solid #e2e4e8;flex:none}
-.lg{flex:none;padding:.15rem 0 0}
-.lg-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.lg-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.1rem 1.6rem}
-.lg button{display:inline-flex;align-items:center;gap:.55rem;font:500 .95rem var(--f);color:#1a1a1a;background:none;border:0;border-radius:4px;padding:.3rem .25rem;min-height:34px;cursor:pointer}
-.lg button[aria-pressed=false]{color:#8a8d90}
-.lg button[aria-pressed=false] .sw{opacity:.3}
-button:focus-visible{outline:3px solid #000;outline-offset:2px}
-.sw{position:relative;display:inline-block;width:30px;height:0;border-top:2.5px solid}
-.sw::after{content:'';position:absolute;left:50%;top:-5.75px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.card::before{content:'';position:absolute;left:-1px;top:-1px;bottom:-1px;width:7px;background:#faa21b;border-radius:4px}
-</style></head><body>
+</head><body>
 <main class="wrap"><div class="card">
-  <div class="top">
-    <div></p><h1 class="ttl" id="title"></h1><p class="sub" id="subtitle"></p></div>
+  <div class="head">
+    <div class="text"><p class="kicker" id="kicker"></p><h1 class="title" id="title"></h1><p class="subtitle" id="subtitle"></p></div>
   </div>
-  <div class="lg"><p class="lg-hint" id="lg-hint">Legend. Click a group to show or hide it</p>
-    <div class="lg-row" id="buttons" role="group" aria-labelledby="lg-hint"></div></div>
+  <div class="legend"><p class="sr" id="legend-hint">Legend. Click a group to show or hide it</p>
+    <div class="legend-row" id="legend" role="group" aria-labelledby="legend-hint"></div></div>
   <div id="chart" class="chart" role="img" aria-describedby="desc"></div>
+  <p class="foot" id="footer"></p>
   <p class="sr" id="desc"></p>
 </div></main>
 <script>
 /* ---- Graph engine: no need to edit below this line ---- */
 (function(){
 const S = SETTINGS;
-const FONT='"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif';
-const INK='#1a1a1a';
-const CSS_DASH={solid:'solid',dash:'dashed',dot:'dotted'};
+
+// Read the theme from style.css (with fall-backs in case it doesn't load)
+const css = getComputedStyle(document.documentElement);
+const v = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+const num = (name, fallback) => parseFloat(v(name, fallback));
+const THEME = {
+  font: v('--font', 'Arial, sans-serif'), ink: v('--ink', '#1a1a1a'), axis: v('--axis', '#1a1a1a'),
+  grid: v('--grid', '#e3e5e8'), gridMinor: v('--grid-minor', '#f3f4f6'),
+  plotBg: v('--plot-bg', '#fff'), paperBg: v('--card-bg', '#f7f8fa'),
+  hoverBg: v('--hover-bg', '#1a1a1a'), hoverText: v('--hover-text', '#fff'),
+  phoneWidth: num('--phone-width', 640), marker: num('--marker-size', 8),
+  wide:  {tick:num('--tick-size',17), axisTitle:num('--axis-title-size',17), hover:num('--hover-size',17), line:num('--line-width',2.5)},
+  phone: {tick:num('--tick-size-phone',14), axisTitle:num('--axis-title-size-phone',15), hover:num('--hover-size-phone',15), line:num('--line-width-phone',2)},
+};
+const FALLBACK_COLOURS = ['#0072b2','#d55e00','#009e73','#cc79a7','#e69f00','#56b4e9','#000000','#8c8c8c'];
+const colourOf = (s, i) => s.colour || v('--series-' + (i % 8 + 1), FALLBACK_COLOURS[i % 8]);
+const CSS_DASH = {solid:'solid', dash:'dashed', dot:'dotted'};
 
 // Fill in the page text
-document.title=S.title;
-for (const id of ['title','subtitle']) document.getElementById(id).textContent=S[id];
-document.getElementById('desc').textContent=S.description;
+document.title = S.title;
+for (const id of ['kicker','title','subtitle','footer']) document.getElementById(id).textContent = S[id] || '';
+document.getElementById('desc').textContent = S.description;
 
-// Show/hide buttons, one per group
-const shown=S.series.map(()=>true);
-const box=document.getElementById('buttons');
-S.series.forEach((s,i)=>{
-  const b=document.createElement('button');
-  b.type='button'; b.setAttribute('aria-pressed','true');
-  b.innerHTML='<span class="sw"></span><span class="lbl"></span>';
-  const sw=b.querySelector('.sw'); sw.style.borderTop='2.5px '+(CSS_DASH[s.lineStyle]||'solid')+' '+s.colour; sw.style.setProperty('--c',s.colour);
-  b.querySelector('.lbl').textContent=s.name;
-  b.addEventListener('click',()=>{shown[i]=!shown[i]; b.setAttribute('aria-pressed',shown[i]); render();});
-  box.appendChild(b);
+// Legend: one button per group, click to show/hide
+const shown = S.series.map(() => true);
+const legend = document.getElementById('legend');
+S.series.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.setAttribute('aria-pressed', 'true');
+  b.innerHTML = '<span class="sw"></span><span class="lbl"></span>';
+  const sw = b.querySelector('.sw');
+  sw.style.setProperty('--c', colourOf(s, i));
+  sw.style.borderTopStyle = CSS_DASH[s.lineStyle] || 'solid';
+  b.querySelector('.lbl').textContent = s.name;
+  b.addEventListener('click', () => { shown[i] = !shown[i]; b.setAttribute('aria-pressed', shown[i]); render(); });
+  legend.appendChild(b);
 });
 
-const el=document.getElementById('chart'); let narrow=null;
+const el = document.getElementById('chart'); let narrow = null;
 function build(){
-  const n=el.clientWidth<640; narrow=n; const T=n?{t:14,a:15}:{t:17,a:17};
-  const traces=S.series.map((s,i)=>({
-    x:s.data.map(p=>p[0]), y:s.data.map(p=>p[1]), name:s.name, type:'scatter', mode:'lines+markers', visible:shown[i],
-    line:{shape:S.stepLines?'hv':'linear', width:n?2:2.5, color:s.colour, dash:s.lineStyle},
-    marker:{size:8, color:s.colour, line:{width:2,color:'#fff'}},
-    hovertemplate:'%{x} '+S.xUnit+'  ·  %{y}'+S.yUnit+'<extra></extra>'}));
-  const ax={showgrid:true,gridcolor:'#e3e5e8',zeroline:false,showline:true,linecolor:INK,linewidth:1.5,ticks:'outside',
-    tickcolor:INK,tickfont:{size:T.t,color:INK,family:FONT},automargin:true};
-  const xStep=n?S.xStep*2:S.xStep, yStep=n?S.yStep*2:S.yStep;
-  const xaxis=Object.assign({},ax,{title:{text:S.xTitle,font:{size:T.a},standoff:10},range:[0,S.xMax*1.008],dtick:xStep,
-    minor:{dtick:xStep/2,showgrid:true,gridcolor:'#f3f4f6'}});
-  const yaxis=Object.assign({},ax,{title:{text:S.yTitle,font:{size:T.a},standoff:10},range:[0,S.yMax*1.02],dtick:yStep,
-    minor:{dtick:S.yStep/2,showgrid:true,gridcolor:'#f3f4f6'}});
-  return {traces,layout:{font:{family:FONT,color:INK,size:T.t},xaxis,yaxis,showlegend:false,hovermode:'closest',
-    hoverlabel:{bgcolor:INK,bordercolor:INK,font:{family:FONT,size:n?15:17,color:'#fff'}},
-    margin:{l:8,r:10,t:16,b:8},plot_bgcolor:'#fff',paper_bgcolor:'#f7f8fa'}};
+  const n = el.clientWidth < THEME.phoneWidth; narrow = n; const T = n ? THEME.phone : THEME.wide;
+  const traces = S.series.map((s, i) => ({
+    x: s.data.map(p => p[0]), y: s.data.map(p => p[1]), name: s.name, type: 'scatter', mode: 'lines+markers', visible: shown[i],
+    line: {shape: S.stepLines ? 'hv' : 'linear', width: T.line, color: colourOf(s, i), dash: s.lineStyle},
+    marker: {size: THEME.marker, color: colourOf(s, i), line: {width: 2, color: THEME.plotBg}},
+    hovertemplate: '%{x} ' + S.xUnit + '  ·  %{y}' + S.yUnit + '<extra></extra>'}));
+  const ax = {showgrid: true, gridcolor: THEME.grid, zeroline: false, showline: true, linecolor: THEME.axis, linewidth: 1.5,
+    ticks: 'outside', tickcolor: THEME.axis, tickfont: {size: T.tick, color: THEME.ink, family: THEME.font}, automargin: true};
+  const xStep = n ? S.xStep * 2 : S.xStep, yStep = n ? S.yStep * 2 : S.yStep;
+  const xaxis = Object.assign({}, ax, {title: {text: S.xTitle, font: {size: T.axisTitle}, standoff: 10}, range: [0, S.xMax * 1.008], dtick: xStep,
+    minor: {dtick: xStep / 2, showgrid: true, gridcolor: THEME.gridMinor}});
+  const yaxis = Object.assign({}, ax, {title: {text: S.yTitle, font: {size: T.axisTitle}, standoff: 10}, range: [0, S.yMax * 1.02], dtick: yStep,
+    minor: {dtick: S.yStep / 2, showgrid: true, gridcolor: THEME.gridMinor}});
+  return {traces, layout: {font: {family: THEME.font, color: THEME.ink, size: T.tick}, xaxis, yaxis, showlegend: false, hovermode: 'closest',
+    hoverlabel: {bgcolor: THEME.hoverBg, bordercolor: THEME.hoverBg, font: {family: THEME.font, size: T.hover, color: THEME.hoverText}},
+    margin: {l: 8, r: 10, t: 16, b: 8}, plot_bgcolor: THEME.plotBg, paper_bgcolor: THEME.paperBg}};
 }
-function render(){const b=build(); Plotly.react('chart',b.traces,b.layout,{responsive:true,displayModeBar:false});}
+function render(){ const b = build(); Plotly.react('chart', b.traces, b.layout, {responsive: true, displayModeBar: false}); }
 render();
-let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if((el.clientWidth<640)!==narrow) render(); else Plotly.Plots.resize(el);},150);});
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if ((el.clientWidth < THEME.phoneWidth) !== narrow) render(); else Plotly.Plots.resize(el); }, 150); });
 })();
 </script></body></html>
