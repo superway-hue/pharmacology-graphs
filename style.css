@@ -136,3 +136,32 @@ button:focus-visible{outline:3px solid #000;outline-offset:2px}
   .legend-row{gap:0 1rem}
   .legend button{font-size:.88rem}
 }
+
+/* Carousel: one graph at a time, with arrows and a row of slide buttons.
+   <div class="carousel-nav">
+     <button class="nav-arrow" aria-label="Previous">‹</button>
+     <div class="seg"> ...one button per slide... </div>
+     <button class="nav-arrow" aria-label="Next">›</button>
+   </div>                                                          */
+.carousel-nav{flex:none;display:flex;align-items:center;justify-content:center;gap:.75rem;margin:.5rem 0 0}
+.nav-arrow{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;
+  font:600 1.5rem/1 var(--font);color:var(--ink);background:#fff;border:1.5px solid #d4d7db;border-radius:50%;cursor:pointer;padding:0 0 .15rem}
+.nav-arrow:hover{border-color:var(--ink)}
+.nav-arrow:disabled{opacity:.35;cursor:default;border-color:#d4d7db}
+.slide-count{font:500 .9rem var(--font);color:var(--muted);min-width:3.5em;text-align:center}
+@media (max-width:640px){
+  .carousel-nav{gap:.4rem}
+  .carousel-nav .seg button{padding:.35rem .6rem}
+  .slide-count{display:none}
+}
+
+/* Carousel of whole graph pages: each slide is another graph's page in an
+   <iframe>; only the current one shows.
+   <body class="shell"><main class="shell-wrap">
+     <div class="frames"> <iframe>...</iframe> ... </div>
+     <div class="carousel-nav"> ... </div>
+   </main></body>                                                   */
+.shell-wrap{height:100%;display:flex;flex-direction:column;padding:0 0 .5rem}
+.frames{position:relative;flex:1;min-height:0}
+.frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+.frames iframe.current{visibility:visible}
