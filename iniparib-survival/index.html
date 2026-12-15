@@ -141,7 +141,6 @@ button:focus-visible{outline:3px solid #000;outline-offset:2px}
   </div>
   <div id="chart" class="chart" role="img" aria-describedby="desc"></div>
   <p class="sr" id="desc"></p>
-  <p class="src"><span id="footer"></span><span id="hint"></span></p>
 </div></main>
 <script>
 /* ---- Graph engine: no need to edit below this line ---- */
@@ -153,7 +152,7 @@ const CSS_DASH={solid:'solid',dash:'dashed',dot:'dotted'};
 
 // Fill in the page text
 document.title=S.title;
-for (const id of ['topic','title','subtitle','footer','hint']) document.getElementById(id).textContent=S[id];
+for (const id of ['topic','title','subtitle']) document.getElementById(id).textContent=S[id];
 document.getElementById('desc').textContent=S.description;
 
 // Show/hide buttons, one per group
