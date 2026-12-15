@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph</title>
+<link rel="stylesheet" href="../style.css">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+/* =====================================================================
+   SETTINGS — EDIT THIS SECTION ONLY
+   - Keep text inside 'quote marks'.
+   - Keep the commas at the end of lines.
+   - Colours, fonts and sizes come from ../style.css (the shared style).
+   ===================================================================== */
+const SETTINGS = {
+
+  // ---- Text on the page ----
+  kicker:   '',     // optional small red label above the title; leave '' for none
+  title:    'MDX-1106 concentration and PD-1 occupancy after 10 mg/kg',
+  subtitle: 'n = 10 patients; bars show the spread around each average',     // optional line under the title; leave '' for none
+  footer:   '',     // optional source or note under the graph; leave '' for none
+
+  // Read aloud by screen readers instead of the picture. Update it if the data changes.
+  description: 'Graph of MDX-1106 serum concentration and PD-1 receptor occupancy over time after a 10 mg/kg dose. Concentration peaks at about 215 micrograms per mL on day 1.1, then falls to 10 by day 84.5. PD-1 occupancy rises from 1% to 86% by day 1.1 and is still 72% on day 84.5.',
+
+  // ---- Bottom axis ----
+  xTitle: 'Days',
+  xUnit:  'Day',         // shown in the hover box before the x value
+  xMax:   90,            // right-hand end of the axis
+  xStep:  10,            // gap between axis numbers
+
+  // ---- Left axis ----
+  yTitle: 'MDX-1106 concentration (µg/mL)',
+  yMax:   300,
+  yStep:  50,
+
+  // ---- Right axis ----
+  y2Title: 'PD-1 occupancy (%)',
+  y2Max:   100,
+  y2Step:  20,
+
+  // ---- Groups (one block per line on the graph) ----
+  // name:      name shown in the legend (click it to show/hide the line)
+  // axis:      'left' or 'right' — which axis the line is read against
+  // unit:      shown in the hover box after the value
+  // lineStyle: 'solid', 'dash' or 'dot'
+  // colour:    optional, e.g. colour: '#0072b2', — leave it out to use the next colour from style.css
+  // data:      [day, value] pairs, one per line.
+  //            Add a third number for an error bar: [day, value, error]
+  series: [
+    {
+      name: 'PD-1 occupancy (%)',
+      axis: 'right', unit: '%', lineStyle: 'solid',
+      data: [
+        [0, 1],
+        [1.1, 86, 1.4],
+        [2.2, 80, 1],
+        [15, 77, 1.7],
+        [29, 75, 2.3],
+        [56.6, 69, 1.5],
+        [84.5, 72, 2.5],
+      ],
+    },
+    {
+      name: 'MDX-1106 concentration (µg/mL)',
+      axis: 'left', unit: ' µg/mL', lineStyle: 'dash',
+      data: [
+        [0, 0],
+        [1.1, 215],
+        [2.2, 156, 19],
+        [15, 64, 11.5],
+        [29, 56, 18.6],
+        [56.6, 21, 2],
+        [84.5, 10, 1.5],
+      ],
+    },
+  ],
+};
+/* ======================= END OF SETTINGS ============================== */
+</script>
+</head><body>
+<main class="wrap"><div class="card">
+  <div class="head">
+    <div class="text"><p class="kicker" id="kicker"></p><h1 class="title" id="title"></h1><p class="subtitle" id="subtitle"></p></div>
+    <div class="controls" id="controls"></div>
+  </div>
+  <div class="legend"><p class="sr" id="legend-hint">Legend. Click a group to show or hide it</p>
+    <div class="legend-row" id="legend" role="group" aria-labelledby="legend-hint"></div></div>
+  <div id="chart" class="chart" role="img" aria-describedby="desc"></div>
+  <p class="foot" id="footer"></p>
+  <p class="sr" id="desc"></p>
+</div></main>
+<script>
+/* ---- Graph engine: no need to edit below this line ---- */
+(function(){
+const S = SETTINGS;
+
+// Read the theme from style.css (with fall-backs in case it doesn't load)
+const css = getComputedStyle(document.documentElement);
+const v = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+const num = (name, fallback) => parseFloat(v(name, fallback));
+const THEME = {
+  font: v('--font', 'Arial, sans-serif'), ink: v('--ink', '#1a1a1a'), axis: v('--axis', '#1a1a1a'),
+  grid: v('--grid', '#e3e5e8'), gridMinor: v('--grid-minor', '#f3f4f6'),
+  plotBg: v('--plot-bg', '#fff'), paperBg: v('--card-bg', '#f7f8fa'),
+  hoverBg: v('--hover-bg', '#1a1a1a'), hoverText: v('--hover-text', '#fff'),
+  phoneWidth: num('--phone-width', 640), marker: num('--marker-size', 8),
+  wide:  {tick:num('--tick-size',17), axisTitle:num('--axis-title-size',17), hover:num('--hover-size',17), line:num('--line-width',2.5)},
+  phone: {tick:num('--tick-size-phone',14), axisTitle:num('--axis-title-size-phone',15), hover:num('--hover-size-phone',15), line:num('--line-width-phone',2)},
+};
+const FALLBACK_COLOURS = ['#0072b2','#d55e00','#009e73','#cc79a7','#e69f00','#56b4e9','#000000','#8c8c8c'];
+const colourOf = (s, i) => s.colour || v('--series-' + (i % 8 + 1), FALLBACK_COLOURS[i % 8]);
+const CSS_DASH = {solid:'solid', dash:'dashed', dot:'dotted'};
+
+// Fill in the page text
+document.title = S.title;
+for (const id of ['kicker','title','subtitle','footer']) document.getElementById(id).textContent = S[id] || '';
+document.getElementById('desc').textContent = S.description;
+
+// Legend: one button per group, click to show/hide
+const shown = S.series.map(() => true);
+const legend = document.getElementById('legend');
+S.series.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.setAttribute('aria-pressed', 'true');
+  b.innerHTML = '<span class="sw"></span><span class="lbl"></span>';
+  const sw = b.querySelector('.sw');
+  sw.style.setProperty('--c', colourOf(s, i));
+  sw.style.borderTopStyle = CSS_DASH[s.lineStyle] || 'solid';
+  b.querySelector('.lbl').textContent = s.name;
+  b.addEventListener('click', () => { shown[i] = !shown[i]; b.setAttribute('aria-pressed', shown[i]); render(); });
+  legend.appendChild(b);
+});
+
+const el = document.getElementById('chart'); let narrow = null;
+function build(){
+  const n = el.clientWidth < THEME.phoneWidth; narrow = n; const T = n ? THEME.phone : THEME.wide;
+  const traces = S.series.map((s, i) => {
+    const hasErr = s.data.some(p => p.length > 2);
+    const err = s.data.map(p => p[2] || 0);
+    const label = s.name.replace(/\s*\(.*\)$/, '');
+    return {
+      x: s.data.map(p => p[0]), y: s.data.map(p => p[1]), name: s.name, type: 'scatter', mode: 'lines+markers', visible: shown[i],
+      yaxis: s.axis === 'right' ? 'y2' : 'y', customdata: err,
+      line: {width: T.line, color: colourOf(s, i), dash: s.lineStyle},
+      marker: {size: THEME.marker, color: colourOf(s, i), line: {width: 2, color: THEME.plotBg}},
+      error_y: hasErr ? {type: 'data', array: err, visible: true, color: colourOf(s, i), thickness: 1.5, width: 5} : undefined,
+      hovertemplate: '<b>' + label + '</b><br>' + S.xUnit + ' %{x}: %{y}' + (hasErr ? ' ± %{customdata}' : '') + s.unit + '<extra></extra>'};
+  });
+  const ax = {showgrid: true, gridcolor: THEME.grid, zeroline: false, showline: true, linecolor: THEME.axis, linewidth: 1.5,
+    ticks: 'outside', tickcolor: THEME.axis, tickfont: {size: T.tick, color: THEME.ink, family: THEME.font}, automargin: true};
+  const k = n ? 2 : 1;
+  const xaxis = Object.assign({}, ax, {title: {text: S.xTitle, font: {size: T.axisTitle}, standoff: 10}, range: [0, S.xMax], dtick: S.xStep * k,
+    minor: {dtick: S.xStep * k / 2, showgrid: true, gridcolor: THEME.gridMinor}});
+  const yaxis = Object.assign({}, ax, {title: {text: S.yTitle, font: {size: T.axisTitle}, standoff: 10}, range: [0, S.yMax * 1.02], dtick: S.yStep * k,
+    minor: {dtick: S.yStep / 2, showgrid: true, gridcolor: THEME.gridMinor}});
+  const yaxis2 = Object.assign({}, ax, {title: {text: S.y2Title, font: {size: T.axisTitle}, standoff: 10}, range: [0, S.y2Max * 1.02], dtick: S.y2Step * k,
+    overlaying: 'y', side: 'right', showgrid: false});
+  return {traces, layout: {font: {family: THEME.font, color: THEME.ink, size: T.tick}, xaxis, yaxis, yaxis2, showlegend: false, hovermode: 'closest',
+    hoverlabel: {bgcolor: THEME.hoverBg, bordercolor: THEME.hoverBg, font: {family: THEME.font, size: T.hover, color: THEME.hoverText}},
+    margin: {l: 8, r: 8, t: 16, b: 8}, plot_bgcolor: THEME.plotBg, paper_bgcolor: THEME.paperBg}};
+}
+function render(){ const b = build(); Plotly.react('chart', b.traces, b.layout, {responsive: true, displayModeBar: false}); }
+render();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if ((el.clientWidth < THEME.phoneWidth) !== narrow) render(); else Plotly.Plots.resize(el); }, 150); });
+})();
+</script></body></html>
