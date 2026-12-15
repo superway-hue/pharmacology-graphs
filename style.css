@@ -1,0 +1,138 @@
+/* =====================================================================
+   PHARMACOLOGY GRAPHS: SHARED STYLE
+   One file styles every graph in the repo.
+
+   Put this file at the top level of the repo, next to the graph folders.
+   Each graph links to it in its <head> with:
+       <link rel="stylesheet" href="../style.css">
+
+   Change a value in SECTION 1 and every graph that uses this file
+   changes. The graph pages read the colours and sizes inside the
+   graph (gridlines, axes, hover box, line colours) from here too.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   SECTION 1: THEME SETTINGS (edit these)
+   --------------------------------------------------------------------- */
+:root{
+  /* Font */
+  --font: "Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+
+  /* Card around the graph */
+  --page-bg:     transparent;
+  --card-bg:     #f7f8fa;
+  --card-border: #e2e4e8;
+  --accent:      #faa21b;   /* stripe down the left edge */
+  --rule:        #e2e4e8;   /* thin lines under the title and above the footer */
+
+  /* Text */
+  --ink:     #1a1a1a;       /* main text, axis numbers */
+  --title:   #000000;
+  --muted:   #616466;       /* subtitle, footer, notes */
+  --kicker:  #a71d31;       /* optional small red label above the title */
+
+  /* Inside the graph */
+  --plot-bg:    #ffffff;
+  --axis:       #1a1a1a;    /* axis lines and tick marks */
+  --grid:       #e3e5e8;    /* main gridlines */
+  --grid-minor: #f3f4f6;    /* faint in-between gridlines */
+  --hover-bg:   #1a1a1a;
+  --hover-text: #ffffff;
+  --ref-line:   #7a7d80;    /* reference lines, e.g. 50% survival, EC50 */
+  --zone-good:  rgba(0,158,115,.12);  /* shaded bands, e.g. therapeutic window */
+  --zone-bad:   rgba(213,94,0,.10);   /* e.g. toxic range */
+
+  /* Line, bar and dot colours, used in order: group 1, group 2, ...
+     (a graph can still set its own colour for a group).
+     Okabe–Ito set: tells apart for colour-blind viewers. */
+  --series-1: #0072b2;   /* blue */
+  --series-2: #d55e00;   /* vermilion */
+  --series-3: #009e73;   /* green */
+  --series-4: #cc79a7;   /* pink */
+  --series-5: #e69f00;   /* orange */
+  --series-6: #56b4e9;   /* sky blue */
+  --series-7: #000000;   /* black */
+  --series-8: #8c8c8c;   /* grey */
+
+  /* Sizes inside the graph (pixels): wide screens, then phones */
+  --tick-size:        17;  --tick-size-phone:        14;
+  --axis-title-size:  17;  --axis-title-size-phone:  15;
+  --hover-size:       17;  --hover-size-phone:       15;
+  --line-width:      2.5;  --line-width-phone:        2;
+  --marker-size:       8;
+  --phone-width:     640;  /* graphs narrower than this use the phone sizes */
+}
+
+
+/* ---------------------------------------------------------------------
+   SECTION 2: PAGE LAYOUT (no need to edit)
+   --------------------------------------------------------------------- */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--page-bg);font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* Outer frame and card */
+.wrap{height:100%;margin:0;padding:.5rem 2px;display:flex}
+.card{position:relative;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;
+  background:var(--card-bg);border:1px solid var(--card-border);border-radius:4px 10px 10px 4px;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);padding:1.1rem 1.4rem .8rem}
+.card::before{content:'';position:absolute;left:-1px;top:-1px;bottom:-1px;width:7px;background:var(--accent);border-radius:4px}
+
+/* Header: title, optional kicker and subtitle, optional controls on the right */
+.head{flex:none;display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-between;align-items:flex-end;
+  padding-bottom:.6rem;margin-bottom:.4rem;border-bottom:1px solid var(--rule)}
+.head>.text{flex:1 1 380px;min-width:0}
+.kicker{font:600 .85rem var(--font);letter-spacing:.09em;text-transform:uppercase;color:var(--kicker);margin:0 0 .3rem}
+.title{font:700 clamp(1.15rem,2vw,1.45rem)/1.25 var(--font);letter-spacing:-.015em;color:var(--title);margin:0}
+.subtitle{font:400 .95rem var(--font);color:var(--muted);margin:.25rem 0 0}
+.kicker:empty,.subtitle:empty,.foot:empty,.controls:empty{display:none}
+
+/* Controls: segmented switch, e.g. Linear | Log, or Dose 1 | Dose 2 */
+.controls{display:inline-flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.seg{display:inline-flex;background:#fff;border:1.5px solid #d4d7db;border-radius:999px;padding:3px}
+.seg button{font:600 .9rem var(--font);color:var(--muted);background:none;border:0;border-radius:999px;padding:.35rem .9rem;min-height:34px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* Legend row above the graph. Each entry is a button that shows/hides its group. */
+.legend{flex:none;padding:.15rem 0 0}
+.legend-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.1rem 1.6rem}
+.legend button{display:inline-flex;align-items:center;gap:.55rem;font:500 .95rem var(--font);color:var(--ink);
+  background:none;border:0;border-radius:4px;padding:.3rem .25rem;min-height:34px;cursor:pointer}
+.legend button[aria-pressed=false]{color:#8a8d90}
+.legend button[aria-pressed=false] .sw{opacity:.3}
+
+/* Legend symbols. Set colour with --c on the element.
+   .sw           line with a dot (line graphs)
+   .sw.line      line only
+   .sw.dot       dot only (scatter)
+   .sw.bar       filled square (bar charts)
+   .sw.zone      pale block (shaded band)                       */
+.sw{position:relative;display:inline-block;flex:none;width:30px;height:0;border-top:2.5px solid var(--c)}
+.sw::after{content:'';position:absolute;left:50%;top:-5.75px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c)}
+.sw.line::after{display:none}
+.sw.dot{width:10px;border:0}
+.sw.dot::after{top:-4px}
+.sw.bar,.sw.zone{width:14px;height:14px;border:0;border-radius:3px;background:var(--c)}
+.sw.zone{width:22px;opacity:.45}
+.sw.bar::after,.sw.zone::after{display:none}
+
+/* The graph itself fills the space left in the card */
+.chart{width:100%;flex:1;min-height:0}
+
+/* Footer: source, notes, statistics */
+.foot{flex:none;display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;
+  font:400 .9rem var(--font);color:var(--muted);margin:.4rem 0 0;padding-top:.6rem;border-top:1px solid var(--rule)}
+
+/* Keyboard focus */
+button:focus-visible{outline:3px solid #000;outline-offset:2px}
+
+/* Hidden text for screen readers */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Phones */
+@media (max-width:640px){
+  .card{padding:.9rem .9rem .6rem 1.1rem}
+  .legend-row{gap:0 1rem}
+  .legend button{font-size:.88rem}
+}
