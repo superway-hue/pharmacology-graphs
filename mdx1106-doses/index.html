@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph carousel</title>
+<link rel="stylesheet" href="../style.css?v=2">
+<script>
+/* =====================================================================
+   SETTINGS — EDIT THIS SECTION ONLY
+   - Keep text inside 'quote marks'.
+   - Keep the commas at the end of lines.
+   - Each slide shows another graph page from this repo. To change a
+     graph's data, edit that graph's own index.html, not this file.
+   ===================================================================== */
+const SETTINGS = {
+
+  // Name of the whole carousel (browser tab and screen readers)
+  title: 'MDX-1106 concentration and PD-1 occupancy by dose',
+
+  // ---- Slides (in the order shown) ----
+  // label: shown on the slide button
+  // page:  the graph's folder, starting with ../ and ending with /
+  //        After you update a graph, raise its ?v= number so the new version shows.
+  slides: [
+    { label: '0.3 mg/kg', page: '../mdx1106-0-3-mgkg/?v=1' },
+    { label: '1 mg/kg',   page: '../mdx1106-1-mgkg/?v=1' },
+    { label: '3 mg/kg',   page: '../mdx1106-3-mgkg/?v=1' },
+    { label: '10 mg/kg',  page: '../mdx1106-10-mgkg/?v=1' },
+  ],
+};
+/* ======================= END OF SETTINGS ============================== */
+</script>
+</head><body>
+<main class="shell-wrap" aria-roledescription="carousel" id="main">
+  <div class="frames" id="frames"></div>
+  <div class="carousel-nav">
+    <button type="button" class="nav-arrow" id="prev" aria-label="Previous graph">‹</button>
+    <div class="seg" id="slide-buttons" role="group" aria-label="Choose a graph"></div>
+    <button type="button" class="nav-arrow" id="next" aria-label="Next graph">›</button>
+    <span class="slide-count" id="count" aria-live="polite"></span>
+  </div>
+</main>
+<script>
+/* ---- Carousel engine: no need to edit below this line ---- */
+(function(){
+const S = SETTINGS;
+document.title = S.title;
+document.getElementById('main').setAttribute('aria-label', S.title);
+let slide = 0;
+
+// One frame per graph page, stacked; only the current one is visible
+const frames = S.slides.map((sl, i) => {
+  const f = document.createElement('iframe');
+  f.title = sl.label + ' graph';
+  if (sl.page) f.src = sl.page; else f.srcdoc = sl.html || '';
+  f.addEventListener('load', () => listen(f));
+  document.getElementById('frames').appendChild(f);
+  return f;
+});
+
+// Slide buttons and arrows
+const box = document.getElementById('slide-buttons');
+const btns = S.slides.map((sl, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = sl.label;
+  b.addEventListener('click', () => go(i));
+  box.appendChild(b); return b;
+});
+const prev = document.getElementById('prev'), next = document.getElementById('next');
+prev.addEventListener('click', () => go(slide - 1));
+next.addEventListener('click', () => go(slide + 1));
+
+function go(i){
+  slide = Math.max(0, Math.min(S.slides.length - 1, i));
+  frames.forEach((f, j) => {
+    const on = j === slide;
+    f.classList.toggle('current', on);
+    if (on) f.removeAttribute('inert'); else f.setAttribute('inert', '');
+  });
+  btns.forEach((b, j) => b.setAttribute('aria-pressed', j === slide));
+  prev.disabled = slide === 0; next.disabled = slide === S.slides.length - 1;
+  document.getElementById('count').textContent = (slide + 1) + ' of ' + S.slides.length;
+}
+
+// Arrow keys and swipe, both on this page and inside each graph
+function addControls(target){
+  target.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') go(slide - 1);
+    if (e.key === 'ArrowRight') go(slide + 1);
+  });
+  let sx = null, sy = null;
+  target.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+  target.addEventListener('touchend', e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) go(slide + (dx < 0 ? 1 : -1));
+  }, {passive: true});
+}
+function listen(f){ try { addControls(f.contentDocument); } catch (e) { /* page from another site: no swipe inside it */ } }
+addControls(document);
+go(0);
+})();
+</script></body></html>
