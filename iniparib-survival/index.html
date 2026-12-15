@@ -33,20 +33,15 @@ const SETTINGS = {
   stepLines: true,       // true = Kaplan–Meier steps, false = straight lines between dots
 
   // ---- Groups (one block per line on the graph) ----
-  // name:        full name, used on the show/hide button and the label on the graph
-  // shortName:   shorter label used on phones
+  // name:        name shown in the legend (click it to show/hide the line)
   // colour:      line and dot colour
-  // labelText / labelBackground: colours of the label on the graph
   // lineStyle:   'solid', 'dash' or 'dot'
-  // labelAt:     [month, percent] where the label sits on the graph
   // data:        [month, percent] pairs, one per line
   series: [
     {
       name: 'Gemcitabine–carboplatin alone',
-      shortName: 'Alone',
-      colour: '#0072b2',  labelText: '#0072b2',  labelBackground: '#e6f1f8',
+      colour: '#0072b2',
       lineStyle: 'solid',
-      labelAt: [13.5, 22],
       data: [
         [0, 100],
         [1.8, 99],
@@ -77,10 +72,8 @@ const SETTINGS = {
     },
     {
       name: 'Gemcitabine–carboplatin + iniparib',
-      shortName: '+ Iniparib',
-      colour: '#d55e00',  labelText: '#a64600',  labelBackground: '#fdeee4',
+      colour: '#d55e00',
       lineStyle: 'dash',
-      labelAt: [19.5, 58],
       data: [
         [0, 100],
         [1.8, 100],
@@ -120,24 +113,24 @@ const SETTINGS = {
 .sub{font:400 .95rem var(--f);color:#616466;margin:.25rem 0 0}
 .chart{width:100%;flex:1;min-height:0}
 .src{display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;font:400 .9rem var(--f);color:#616466;margin:.4rem 0 0;padding-top:.6rem;border-top:1px solid #e2e4e8;flex:none}
-.lg{flex:0 1 auto;max-width:100%}
+.lg{flex:none;padding:.15rem 0 0}
 .lg-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.lg-row{display:inline-flex;flex-wrap:wrap;gap:.4rem}
-.lg button{display:inline-flex;align-items:center;gap:.5rem;font:600 .9rem var(--f);color:#1a1a1a;background:#fff;border:1.5px solid #d4d7db;border-radius:999px;padding:.35rem .85rem;min-height:38px;cursor:pointer}
-.lg button[aria-pressed=false]{color:#616466;background:transparent;border-style:dashed}
-.lg button[aria-pressed=false] .sw{opacity:.35}
-.lg button[aria-pressed=false] .lbl{text-decoration:line-through}
+.lg-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.1rem 1.6rem}
+.lg button{display:inline-flex;align-items:center;gap:.55rem;font:500 .95rem var(--f);color:#1a1a1a;background:none;border:0;border-radius:4px;padding:.3rem .25rem;min-height:34px;cursor:pointer}
+.lg button[aria-pressed=false]{color:#8a8d90}
+.lg button[aria-pressed=false] .sw{opacity:.3}
 button:focus-visible{outline:3px solid #000;outline-offset:2px}
-.sw{display:inline-block;width:22px;border-top:3px solid}
+.sw{position:relative;display:inline-block;width:30px;height:0;border-top:2.5px solid}
+.sw::after{content:'';position:absolute;left:50%;top:-5.75px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .card::before{content:'';position:absolute;left:-1px;top:-1px;bottom:-1px;width:7px;background:#faa21b;border-radius:4px}
 </style></head><body>
 <main class="wrap"><div class="card">
   <div class="top">
     <div><p class="kick" id="topic"></p><h1 class="ttl" id="title"></h1><p class="sub" id="subtitle"></p></div>
-    <div class="lg"><p class="lg-hint" id="lg-hint">Click a group to show or hide it</p>
-      <div class="lg-row" id="buttons" role="group" aria-labelledby="lg-hint"></div></div>
   </div>
+  <div class="lg"><p class="lg-hint" id="lg-hint">Legend. Click a group to show or hide it</p>
+    <div class="lg-row" id="buttons" role="group" aria-labelledby="lg-hint"></div></div>
   <div id="chart" class="chart" role="img" aria-describedby="desc"></div>
   <p class="sr" id="desc"></p>
 </div></main>
@@ -161,7 +154,7 @@ S.series.forEach((s,i)=>{
   const b=document.createElement('button');
   b.type='button'; b.setAttribute('aria-pressed','true');
   b.innerHTML='<span class="sw"></span><span class="lbl"></span>';
-  b.querySelector('.sw').style.borderTop='3px '+(CSS_DASH[s.lineStyle]||'solid')+' '+s.colour;
+  const sw=b.querySelector('.sw'); sw.style.borderTop='2.5px '+(CSS_DASH[s.lineStyle]||'solid')+' '+s.colour; sw.style.setProperty('--c',s.colour);
   b.querySelector('.lbl').textContent=s.name;
   b.addEventListener('click',()=>{shown[i]=!shown[i]; b.setAttribute('aria-pressed',shown[i]); render();});
   box.appendChild(b);
@@ -169,16 +162,12 @@ S.series.forEach((s,i)=>{
 
 const el=document.getElementById('chart'); let narrow=null;
 function build(){
-  const n=el.clientWidth<640; narrow=n; const T=n?{t:14,a:15,l:14}:{t:17,a:17,l:16};
+  const n=el.clientWidth<640; narrow=n; const T=n?{t:14,a:15}:{t:17,a:17};
   const traces=S.series.map((s,i)=>({
     x:s.data.map(p=>p[0]), y:s.data.map(p=>p[1]), name:s.name, type:'scatter', mode:'lines+markers', visible:shown[i],
     line:{shape:S.stepLines?'hv':'linear', width:n?2:2.5, color:s.colour, dash:s.lineStyle},
     marker:{size:8, color:s.colour, line:{width:2,color:'#fff'}},
     hovertemplate:'%{x} '+S.xUnit+'  ·  %{y}'+S.yUnit+'<extra></extra>'}));
-  const annotations=S.series.map((s,i)=>shown[i]&&{
-    x:s.labelAt[0], y:s.labelAt[1], text:'<b>'+(n?s.shortName:s.name)+'</b>', showarrow:false,
-    bgcolor:s.labelBackground, bordercolor:s.labelBackground, borderpad:6,
-    font:{family:FONT,size:T.l,color:s.labelText}}).filter(Boolean);
   const ax={showgrid:true,gridcolor:'#e3e5e8',zeroline:false,showline:true,linecolor:INK,linewidth:1.5,ticks:'outside',
     tickcolor:INK,tickfont:{size:T.t,color:INK,family:FONT},automargin:true};
   const xStep=n?S.xStep*2:S.xStep, yStep=n?S.yStep*2:S.yStep;
@@ -186,7 +175,7 @@ function build(){
     minor:{dtick:xStep/2,showgrid:true,gridcolor:'#f3f4f6'}});
   const yaxis=Object.assign({},ax,{title:{text:S.yTitle,font:{size:T.a},standoff:10},range:[0,S.yMax*1.02],dtick:yStep,
     minor:{dtick:S.yStep/2,showgrid:true,gridcolor:'#f3f4f6'}});
-  return {traces,layout:{font:{family:FONT,color:INK,size:T.t},annotations,xaxis,yaxis,showlegend:false,hovermode:'closest',
+  return {traces,layout:{font:{family:FONT,color:INK,size:T.t},xaxis,yaxis,showlegend:false,hovermode:'closest',
     hoverlabel:{bgcolor:INK,bordercolor:INK,font:{family:FONT,size:n?15:17,color:'#fff'}},
     margin:{l:8,r:10,t:16,b:8},plot_bgcolor:'#fff',paper_bgcolor:'#f7f8fa'}};
 }
