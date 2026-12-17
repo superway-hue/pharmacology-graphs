@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change in pPRAS40 and pGSK3β by dose</title>
+<link rel="stylesheet" href="../style.css">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+/* =====================================================================
+   SETTINGS — EDIT THIS SECTION ONLY
+   - Keep text inside 'quote marks'.
+   - Keep the commas at the end of lines.
+   - Colours, fonts and sizes come from ../style.css (the shared style).
+   ===================================================================== */
+const SETTINGS = {
+  // ---- Text on the page ----
+  kicker:   '',     // optional small red label above the title; leave '' for none
+  title:    'Change in pPRAS40 and pGSK3β 4 hours after dosing',
+  subtitle: 'Each bar is one patient, sorted from biggest rise to biggest fall within each dose (mg, twice daily). Dashed lines mark falls of 30% and 50%.',
+  footer:   '',     // optional source or note under the graph; leave '' for none
+  description: 'Two waterfall plots sharing one scale from minus 100 to plus 200 percent. ' +
+    'Top: change in pPRAS40 for 60 patients at doses from 160 to 800 mg twice daily. Most bars fall between 0 and minus 45 percent; the median change is minus 20 percent, 16 patients fall by 30 percent or more and 2 by 50 percent or more. The largest falls, about minus 56 percent, are at 480 mg. ' +
+    'Bottom: change in pGSK3 beta for 91 patients at doses from 80 to 800 mg twice daily. Falls are larger: the median change is minus 40 percent, 59 patients fall by 30 percent or more and 31 by 50 percent or more, with the deepest fall about minus 85 percent at 800 mg. A few patients rise, the largest being plus 187 percent at 480 mg, plus 110 percent at 240 mg and plus 91 percent at 800 mg.',
+
+  // ---- Axes ----
+  xTitle: 'Patients, grouped by dose',
+  yMin: -100, yMax: 200, yStep: 20,
+  groupGap: 2,        // empty space between dose groups (in bar widths)
+  sortBars: true,     // true = sort each dose group from highest to lowest
+
+  // ---- The two panels (top first) ----
+  // key:    which list in each group below holds this panel's values
+  // marker: name used in the hover box
+  panels: [
+    { key: 'pras40', yTitle: 'Change in pPRAS40 (%)', marker: 'pPRAS40' },
+    { key: 'gsk3b',  yTitle: 'Change in pGSK3β (%)',  marker: 'pGSK3β'  },
+  ],
+
+  // ---- Dashed reference lines (hover shows the label) ----
+  refLines: [
+    { y: -30, label: '30% fall from baseline' },
+    { y: -50, label: '50% fall from baseline' },
+  ],
+  refLegendName: '30% and 50% falls',
+
+  // ---- Dose groups (one block per dose; % change, one number per patient) ----
+  // Colours run light (low dose) to dark (high dose).
+  groups: [
+    { name: '80 mg',  colour: '#b5de2b', pras40: [],
+      gsk3b: [-35, -53] },
+    { name: '160 mg', colour: '#6ece58', pras40: [43, 25, -7, -20],
+      gsk3b: [32, 16, -35] },
+    { name: '240 mg', colour: '#35b779', pras40: [-16, -17, -18, -19],
+      gsk3b: [110, -20, -32, -42, -65] },
+    { name: '320 mg', colour: '#1f9e89', pras40: [26, -4, -15, -18, -22, -25, -32, -45],
+      gsk3b: [3, -8, -42, -45, -47, -48, -50, -52, -55, -57, -58, -60, -62, -75] },
+    { name: '400 mg', colour: '#26828e', pras40: [11, -10, -20, -25, -30, -33, -36, -38, -45],
+      gsk3b: [-8, -13, -15, -17, -20, -22, -28, -33, -35, -37, -38, -40, -45, -53] },
+    { name: '480 mg', colour: '#31688e', pras40: [-8, -10, -15, -20, -25, -35, -38, -40, -52, -56],
+      gsk3b: [187, -3, -15, -17, -20, -20, -30, -38, -40, -42, -43, -48, -50, -52, -52, -53, -55, -65, -75] },
+    { name: '600 mg', colour: '#3e4989', pras40: [-10, -20],
+      gsk3b: [-12, -57] },
+    { name: '640 mg', colour: '#482878', pras40: [22, -2, -8, -10, -12, -15, -17, -17, -18, -20, -22, -25, -28, -40],
+      gsk3b: [6, 5, 2, -2, -5, -8, -10, -12, -15, -20, -25, -30, -35, -40, -45, -48, -50, -77] },
+    { name: '800 mg', colour: '#440154', pras40: [13, -18, -20, -22, -25, -28, -30, -30, -32],
+      gsk3b: [91, -40, -42, -47, -50, -52, -55, -58, -60, -62, -65, -70, -75, -85] },
+  ],
+};
+/* ======================= END OF SETTINGS ============================== */
+</script>
+</head><body>
+<main class="wrap"><div class="card">
+  <div class="head">
+    <div class="text"><p class="kicker" id="kicker"></p><h1 class="title" id="title"></h1><p class="subtitle" id="subtitle"></p></div>
+    <div class="controls" id="controls"></div>
+  </div>
+  <div class="legend"><p class="sr" id="legend-hint">Legend. Click a dose to show or hide it</p>
+    <div class="legend-row" id="legend" role="group" aria-labelledby="legend-hint"></div></div>
+  <div id="chart" class="chart" role="img" aria-describedby="desc"></div>
+  <p class="foot" id="footer"></p>
+  <p class="sr" id="desc"></p>
+</div></main>
+<script>
+/* ---- Graph engine: no need to edit below this line ---- */
+(function(){
+const S = SETTINGS;
+
+// Read the theme from style.css (with fall-backs in case it doesn't load)
+const css = getComputedStyle(document.documentElement);
+const v = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+const num = (name, fallback) => parseFloat(v(name, fallback));
+const THEME = {
+  font: v('--font', 'Arial, sans-serif'), ink: v('--ink', '#1a1a1a'), axis: v('--axis', '#1a1a1a'),
+  grid: v('--grid', '#e3e5e8'), gridMinor: v('--grid-minor', '#f3f4f6'), refLine: v('--ref-line', '#7a7d80'),
+  plotBg: v('--plot-bg', '#fff'), paperBg: v('--card-bg', '#f7f8fa'),
+  hoverBg: v('--hover-bg', '#1a1a1a'), hoverText: v('--hover-text', '#fff'),
+  phoneWidth: num('--phone-width', 640),
+  wide:  {tick:num('--tick-size',17), axisTitle:num('--axis-title-size',17), hover:num('--hover-size',17), line:num('--line-width',2.5)},
+  phone: {tick:num('--tick-size-phone',14), axisTitle:num('--axis-title-size-phone',15), hover:num('--hover-size-phone',15), line:num('--line-width-phone',2)},
+};
+const FALLBACK_COLOURS = ['#0072b2','#d55e00','#009e73','#cc79a7','#e69f00','#56b4e9','#000000','#8c8c8c'];
+const colourOf = (g, i) => g.colour || v('--series-' + (i % 8 + 1), FALLBACK_COLOURS[i % 8]);
+
+// Fill in the page text
+document.title = S.title;
+for (const id of ['kicker','title','subtitle','footer']) document.getElementById(id).textContent = S[id] || '';
+document.getElementById('desc').textContent = S.description;
+
+// Work out where each bar sits on each panel: groups side by side with a gap
+const layoutX = S.panels.map(p => {
+  let x = 0; const out = [];
+  S.groups.forEach(g => {
+    let ys = (g[p.key] || []).slice();
+    if (S.sortBars) ys.sort((a, b) => b - a);
+    out.push({xs: ys.map((_, j) => x + j), ys});
+    if (ys.length) x += ys.length + S.groupGap;
+  });
+  return {groups: out, end: x - S.groupGap};
+});
+
+// Legend: one button per dose, plus the reference lines
+const shown = S.groups.map(() => true); let refShown = true;
+const legend = document.getElementById('legend');
+function addButton(label, swClass, colour, dashed, onClick){
+  const b = document.createElement('button');
+  b.type = 'button'; b.setAttribute('aria-pressed', 'true');
+  b.innerHTML = '<span class="sw ' + swClass + '"></span><span class="lbl"></span>';
+  const sw = b.querySelector('.sw'); sw.style.setProperty('--c', colour);
+  if (dashed) sw.style.borderTopStyle = 'dashed';
+  b.querySelector('.lbl').textContent = label;
+  b.addEventListener('click', () => b.setAttribute('aria-pressed', onClick()));
+  legend.appendChild(b);
+}
+S.groups.forEach((g, i) => addButton(g.name, 'bar', colourOf(g, i), false, () => { shown[i] = !shown[i]; render(); return shown[i]; }));
+if (S.refLines.length) addButton(S.refLegendName, 'line', THEME.refLine, true, () => { refShown = !refShown; render(); return refShown; });
+
+const el = document.getElementById('chart'); let narrow = null;
+function build(){
+  const n = el.clientWidth < THEME.phoneWidth; narrow = n; const T = n ? THEME.phone : THEME.wide;
+  const traces = [];
+  S.panels.forEach((p, pi) => {
+    const xa = pi ? 'x' + (pi + 1) : 'x', ya = pi ? 'y' + (pi + 1) : 'y';
+    S.groups.forEach((g, i) => {
+      const L = layoutX[pi].groups[i];
+      if (!L.ys.length) return;
+      traces.push({type: 'bar', x: L.xs, y: L.ys, xaxis: xa, yaxis: ya, name: g.name, visible: shown[i], width: 0.8,
+        marker: {color: colourOf(g, i), line: {width: 0}},
+        hovertemplate: g.name + ' twice daily<br>' + p.marker + ': %{y:+.0f}%<extra></extra>'});
+    });
+    const end = layoutX[pi].end, steps = 80;
+    S.refLines.forEach(r => {
+      const xs = Array.from({length: steps + 1}, (_, k) => -0.6 + (end + 1.2) * k / steps);
+      traces.push({type: 'scatter', mode: 'lines', x: xs, y: xs.map(() => r.y), xaxis: xa, yaxis: ya, visible: refShown,
+        line: {color: THEME.refLine, width: T.line * 0.6, dash: 'dash'},
+        hovertemplate: r.label + ' (' + r.y + '%)<extra></extra>'});
+    });
+  });
+
+  const yStep = n ? S.yStep * 2 : S.yStep, pad = (S.yMax - S.yMin) * 0.015;
+  const yBase = {showgrid: true, gridcolor: THEME.grid, zeroline: true, zerolinecolor: THEME.axis, zerolinewidth: 1,
+    showline: true, linecolor: THEME.axis, linewidth: 1.5, ticks: 'outside', tickcolor: THEME.axis,
+    tickfont: {size: T.tick, color: THEME.ink, family: THEME.font}, automargin: true,
+    range: [S.yMin - pad, S.yMax + pad], dtick: yStep, minor: {dtick: S.yStep / 2, showgrid: true, gridcolor: THEME.gridMinor}};
+  const xBase = {showgrid: false, zeroline: false, showline: true, linecolor: THEME.axis, linewidth: 1.5,
+    showticklabels: false, ticks: '', automargin: true, fixedrange: true};
+  const layout = {font: {family: THEME.font, color: THEME.ink, size: T.tick}, showlegend: false, hovermode: 'closest', bargap: 0,
+    hoverlabel: {bgcolor: THEME.hoverBg, bordercolor: THEME.hoverBg, font: {family: THEME.font, size: T.hover, color: THEME.hoverText}},
+    margin: {l: 8, r: 10, t: 12, b: 8}, plot_bgcolor: THEME.plotBg, paper_bgcolor: THEME.paperBg};
+  const gap = 0.08, h = (1 - gap * (S.panels.length - 1)) / S.panels.length;
+  S.panels.forEach((p, pi) => {
+    const sfx = pi ? String(pi + 1) : '', top = 1 - pi * (h + gap);
+    const last = pi === S.panels.length - 1;
+    layout['yaxis' + sfx] = Object.assign({}, yBase, {domain: [top - h, top], anchor: 'x' + sfx, fixedrange: true,
+      title: {text: p.yTitle, font: {size: T.axisTitle}, standoff: 10}});
+    layout['xaxis' + sfx] = Object.assign({}, xBase, {anchor: 'y' + sfx, range: [-1, layoutX[pi].end + 1],
+      title: last ? {text: S.xTitle, font: {size: T.axisTitle}, standoff: 8} : undefined});
+  });
+  return {traces, layout};
+}
+function render(){ const b = build(); Plotly.react('chart', b.traces, b.layout, {responsive: true, displayModeBar: false}); }
+render();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if ((el.clientWidth < THEME.phoneWidth) !== narrow) render(); else Plotly.Plots.resize(el); }, 150); });
+})();
+</script></body></html>
